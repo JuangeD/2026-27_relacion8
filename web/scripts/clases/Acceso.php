@@ -2,10 +2,10 @@
 class Acceso {
     
     // Variables de instancia
-    private bool $_validado;
-    private string $_nick;
-    private string $_nombre;
-    private array $_permisos;
+    private $_validado;
+    private $_nick;
+    private $_nombre;
+    private $_permisos;
     
     
     // Constructor
@@ -27,22 +27,23 @@ class Acceso {
      */
     private function escribirASesion():bool
     {
-        if (!isset($_SESSION))    
-            return false;
+     if (!isset($_SESSION))    
+         return false;
      
-        if ($this->_validado)
+     if ($this->_validado)
         {
             $_SESSION["acceso"]["validado"]=true;
             $_SESSION["acceso"]["nick"]=$this->_nick;
             $_SESSION["acceso"]["nombre"]=$this->_nombre;
             $_SESSION["acceso"]["permisos"]=$this->_permisos;
+            
         }
-        else 
+       else 
         {
             $_SESSION["acceso"]["validado"]=false;
         }
 
-        return true;
+     return true;
     }
     
     /**
@@ -118,9 +119,9 @@ class Acceso {
      *
      * @return boolean Devuelve true si hay usuario registrado. False en caso contrario
      */
-    public function hayUsuario():bool 
-    {
-        return $this->_validado;    
+    public function hayUsuario():bool {
+         return ($this->_validado); 
+    
     }
     
     
@@ -130,15 +131,15 @@ class Acceso {
      * @param integer $numero Numero de permiso a comprobar
      * @return bool Devuelve true si hay usuario registrado y tiene el permiso indicado
      */
-    public function puedePermiso(int $numero):bool 
-    {
-        if(!$this->hayUsuario())
-            return false;   
+    public function puedePermiso(int $numero):bool {
 
-        if(!isset($this->_permisos[$numero]))
-            return false;
+        if (!$this->hayUsuario())
+             return false;
 
-        return $this->_permisos[$numero];
+        $per=$this->_permisos;
+
+        return (isset($per[$numero])?$per[$numero]:false);
+       
     }
     
     
@@ -153,10 +154,9 @@ class Acceso {
       */
     public function getNick():string|false 
     { 
-        if(!isset($this->_nick))
-            return false;
-
-        return $this->_nick;
+       if (!$this->hayUsuario())
+             return false;
+       return ($this->_nick);
     }
   
     /**

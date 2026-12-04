@@ -29,12 +29,13 @@
         private $_usuarios=[];
         
         
+        private string $_semilla="suield:,__-sgs435$%()asakdf";
 
         function __construct()
         {
             //añade los roles
-            $this->anadirRole("normales",[1=>true]);
-            $this->anadirRole("administradores",[1=>true,2=>true]);
+            $this->anadirRole("normales",[]);
+            $this->anadirRole("administradores",[1=>true]);
             
             //añade los usuario
             $this->anadirUsuario("Es usuario alumno","alumno","alum",
@@ -120,7 +121,7 @@
          */
         function existeRole(int $codRole):bool
         {
-            return array_key_exists($codRole, $this->_roles);
+            return (isset($this->_roles[$codRole]));
         }
 
         /**
@@ -147,12 +148,10 @@
          */
         function getPermisoRole(int $codRole, int $numero): bool
         {
-            $permiso = false;
-
-            if(isset($this->_roles[$codRole]['permisos'][$numero]))
-                $permiso=$this->_roles[$codRole]['permisos'][$numero];
-
-            return $permiso;
+           if (!$this->existeRole($codRole))
+                 return false;
+           
+           return ($this->_roles[$codRole][$numero]??false);
         }
 
         /**
@@ -180,7 +179,7 @@
 
             //la contraseña la guardo encriptada
 			//establecer el método
-            $contrasena=password_hash($contrasena, PASSWORD_BCRYPT);
+            $contrasena=password_hash($contrasena,PASSWORD_BCRYPT,[]);
 
             //busco cual es el ultimo codigo
             $cont=0;
@@ -239,7 +238,7 @@
          */
         function existeCodUsuario(int $codUsuario):bool
         {
-            return array_key_exists($codUsuario, $this->_usuarios);
+           return (isset($this->_usuarios[$codUsuario])); 
         }
 
         /**
@@ -251,16 +250,7 @@
          */
         function existeUsuario(string $nick):bool
         {
-            $encontrado = false;
-
-            foreach($this->_usuarios as $usu)
-            {
-                if($usu['nick']===$nick)
-                    $encontrado = true;
-            }
-
-
-            return $encontrado;
+            return ($this->getCodUsuario($nick)!==false);    
         }
 
         /**
@@ -282,7 +272,8 @@
 
             //recojo cual es el codigo
             $codigo=$this->getCodUsuario($nick);
-
+            
+			
             if (!password_verify($contrasena, $this->_usuarios[$codigo]["contrasenia"]))
                  return false;
                 
@@ -300,13 +291,13 @@
          */
         function getPermiso(int $codUsuario, int $numero):bool
         {
-            $valido = false;
+            $per=$this->getPermisos($codUsuario);
+            if (!$per)
+                return false;
 
-            if($this->existeCodUsuario($codUsuario))
-                if(validaRango($numero, $this->_roles[$this->getUsuarioRole($codUsuario)]['permisos'], 2))
-                    $valido = true;
+            return (isset($per[$numero])?$per[$numero]:false);
 
-            return $valido;
+
         }
 
         /**
@@ -318,10 +309,10 @@
          */
         function getPermisos(int $codUsuario):array|false
         {
-            if(!$this->existeCodUsuario($codUsuario))
-                return false;
-
-            return $this->_roles[$this->_usuarios[$codUsuario]['cod_role']]['permisos'];
+            if (!$this->existeCodUsuario($codUsuario))
+                 return false;
+    
+            return ($this->_roles[$this->_usuarios[$codUsuario]["cod_role"]]["permisos"]);
         }
 
         /**
@@ -348,7 +339,11 @@
          */
         function getBorrado(int $codUsuario):bool
         {
-            return $this->existeCodUsuario($codUsuario);
+            if (!$this->existeCodUsuario($codUsuario))      
+                 return false;
+    
+            return $this->_usuarios[$codUsuario]["borrado"];
+
         }
 
         /**
@@ -393,13 +388,14 @@
          */
         function setContrasenia(int $codUsuario, string $contrasenia):bool
         {
+            if (!$this->existeCodUsuario($codUsuario))
+                 return false;
+            
+            $contrasenia=password_hash($contrasenia,PASSWORD_BCRYPT,[]);
 
-            if(!$this->existeCodUsuario($codUsuario))
-                return false;
-
-            $this->_usuarios[$codUsuario]['contrasenia'] = password_hash($contrasenia, PASSWORD_BCRYPT);
-
+            $this->_usuarios[$codUsuario]["contrasenia"]=$contrasenia;
             return true;
+
         }
 
         /**
@@ -432,14 +428,13 @@
          */
         function setUsuarioRole(int $codUsuario, int $role):bool
         {
-            if(!$this->existeCodUsuario($codUsuario))
+            if (!$this->existeCodUsuario($codUsuario))
+                 return false;
+
+            if (!$this->existeRole($role))
                 return false;
 
-            if(!$this->existeRole($role))
-                return false;
-
-            $this->_usuarios[$codUsuario]["cod_role"] = $role;
-
+            $this->_usuarios[$codUsuario]["cod_role"]=$role;
             return true;
         }
 
@@ -451,14 +446,13 @@
          */
         function dameUsuarios():array
         {
-            $usuarios = [];
+            $vector=[];
 
-            foreach($this->_usuarios as $clave=>$usu)
+            foreach ($this->_usuarios as $cod=>$usu)
             {
-                $usuarios[$clave] = $usu['nick'];
+                $vector[$cod]=$usu["nick"];
             }
-
-            return $usuarios;
+            return $vector;
         }
 
         /**
