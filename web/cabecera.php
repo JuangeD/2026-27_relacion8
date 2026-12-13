@@ -7,6 +7,8 @@ define("RUTABASE", dirname(__FILE__));
 //define("MODO_TRABAJO","produccion"); //en "produccion o en desarrollo
 define("MODO_TRABAJO","desarrollo"); //en "produccion o en desarrollo
 
+require_once(RUTABASE."/aplicacion/config/acceso_bd.php");
+
 if (MODO_TRABAJO=="produccion")
     error_reporting(0);
     else 
@@ -42,6 +44,7 @@ session_start();
 include(RUTABASE."/aplicacion/plantilla/plantilla.php");
 include(RUTABASE."/scripts/librerias/funcionesVarias.php");
 include(RUTABASE."/scripts/librerias/funcionesRelacion8.php");
+include(RUTABASE."/scripts/librerias/funcionesUsuarios.php");
 
 //creo todos los objetos que necesita mi aplicación
 
@@ -65,7 +68,7 @@ const COLORESFONDO = [
 ];
 
 /* Creo los accesos */
-$acl = new ACLArray();
+$acl = new ACLBD($serv, $user, $pass, $basedatos);
 $acceso = new Acceso();
 
 /* Añadir role */
