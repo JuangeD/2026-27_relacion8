@@ -117,8 +117,10 @@ if(isset($_POST["anadir"]))
 
             if($sentencia)
             {
+                $fechaFormateada = DateTime::createFromFormat("d/m/Y", $datos["fecha_nacimiento"])->format("Y-m-d"); // Formateo la fecha al formato aceptado por SQL
+                
                 $sentencia->bind_param("sssssssss", $datos["nick"], $datos["nombre"], $datos["nif"], $datos["direccion"],
-                                       $datos["poblacion"], $datos["provincia"], $cp, $datos["fecha_nacimiento"], $nombreFoto);
+                                       $datos["poblacion"], $datos["provincia"], $cp, $fechaFormateada, $nombreFoto);
                 $creado = $sentencia->execute();
                 $errnoInsert = $sentencia->errno;
                 $codigo = $bd->insert_id;
@@ -142,7 +144,6 @@ if(isset($_POST["anadir"]))
             }
             else
             {
-                // Todo correcto: voy a ver el usuario insertado
                 header("Location: /aplicacion/usuarios/verUsuario.php?id=$codigo");
                 exit;
             }

@@ -82,12 +82,12 @@ function validarDatosUsuario(array $datos, ACLBase $acl, bool $esNuevo): array
     if($datos["cp"] !== "" && !validaExpresion($datos["cp"], "/^\d{5}$/", "00000"))
         $errores["cp"][] = "El código postal debe tener 5 dígitos";
 
-    // El input type="date" envía la fecha como aaaa-mm-dd
-    $fecha = DateTime::createFromFormat("Y-m-d", $datos["fecha_nacimiento"]);
+    
+    $fecha = DateTime::createFromFormat("d/m/Y", $datos["fecha_nacimiento"]);
 
     if($datos["fecha_nacimiento"] === "")
         $errores["fecha_nacimiento"][] = "La fecha de nacimiento es obligatoria";
-    elseif($fecha === false || $fecha->format("Y-m-d") !== $datos["fecha_nacimiento"] || $datos["fecha_nacimiento"] > date("Y-m-d"))
+    elseif($fecha === false || $fecha->format("d/m/Y") !== $datos["fecha_nacimiento"] || $fecha > new DateTime("now"))
         $errores["fecha_nacimiento"][] = "La fecha de nacimiento no es válida";
 
     if($datos["role"] === "" || !$acl->existeRole(intval($datos["role"])))
@@ -199,7 +199,7 @@ function formularioUsuario(array $datos, array $errores, array $roles, string $m
 
         <!-- FECHA DE NACIMIENTO -->
         <label>Fecha de nacimiento</label>
-        <input type="date" name="fecha_nacimiento" value="<?php echo $datos["fecha_nacimiento"] ?>" <?php echo $soloLectura ?>>
+        <input type="text" name="fecha_nacimiento" value="<?php echo $datos["fecha_nacimiento"] ?>" <?php echo $soloLectura ?>>
         <?php echo mostrarErroresLinea("fecha_nacimiento", $errores, "span", true) ?>
         <br>
 

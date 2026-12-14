@@ -77,7 +77,10 @@ if(isset($_POST["modificar"]))
     foreach(["nombre", "nif", "direccion", "poblacion", "provincia", "cp", "fecha_nacimiento", "role"] as $campo)
     {
         if(isset($_POST[$campo]))
-            $datos[$campo] = mb_trim($_POST[$campo]);
+            if($campo === "fecha_nacimiento")
+                $datos[$campo] = mb_trim(DateTime::createFromFormat("Y-m-d", $_POST[$campo])->format("d/m/Y"));
+            else
+                $datos[$campo] = mb_trim($_POST[$campo]);
     }
 
     $errores = validarDatosUsuario($datos, $acl, false);
@@ -120,8 +123,10 @@ if(isset($_POST["modificar"]))
 
                 if($sentencia)
                 {
+                    $fechaFormateada = DateTime::createFromFormat("d/m/Y", $datos["fecha_nacimiento"])->format("Y-m-d"); // Formateo la fecha al formato aceptado por SQL
+
                     $sentencia->bind_param("ssssssssi", $datos["nombre"], $datos["nif"], $datos["direccion"], $datos["poblacion"],
-                                           $datos["provincia"], $cp, $datos["fecha_nacimiento"], $fotoFinal, $usuario["cod_usuario"]);
+                                           $datos["provincia"], $cp, $fechaFormateada, $fotoFinal, $usuario["cod_usuario"]);
                     $actualizado = $sentencia->execute();
                     $sentencia->close();
                 }

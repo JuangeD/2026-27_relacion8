@@ -46,6 +46,12 @@ include(RUTABASE."/scripts/librerias/funcionesVarias.php");
 include(RUTABASE."/scripts/librerias/funcionesRelacion8.php");
 include(RUTABASE."/scripts/librerias/funcionesUsuarios.php");
 
+/* Creo el directorio donde se guardarán las fotos */
+if(!file_exists(RUTABASE."/imagenes/fotos"))
+{
+    mkdir(RUTABASE."/imagenes/fotos");
+}
+
 //creo todos los objetos que necesita mi aplicación
 
 /* ====== CONSTANTES DE COLORES ====== */
